@@ -1,0 +1,137 @@
+<div class="row justify-content-center">
+  <div class="col-lg-10 col-xl-9">
+    
+    <!-- Mesaj: Nicio postare disponibilă -->
+    <div *ngIf="posts.length === 0" class="text-center">
+      <img
+        src="https://img.republicworld.com/rimages/1kutzil5lj0nvfsf_1596544016_16_9.jpeg"
+        alt="No posts available"
+        class="img-fluid"
+      />
+      <p class="mt-3">No posts available</p>
+    </div>
+
+    <!-- Lista de postări -->
+    <div *ngFor="let post of posts"  class="mb-5 border-bottom pb-4">
+      
+      <!-- Imagine Postare -->
+      <div *ngIf="post.photo && post.photo.length > 0">
+        <a [routerLink]="['/post', post._id]">
+          <img
+            [src]="api + '/uploads/photo/' + post.photo" 
+            alt="Photo"
+            class="img-fluid rounded shadow-sm"
+            style="cursor: pointer;"
+          />
+        </a>
+      </div>
+
+      <!-- Video Postare -->
+      <div *ngIf="post.video && post.video.length > 0">
+        <video
+          #videoPlayer
+          [src]="api + '/uploads/video/' + post.video"
+          (play)="stopOthers(videoPlayer)"
+          preload="metadata"
+          width="100%"
+          controls
+        >
+          Your browser does not support the video.
+        </video>
+      </div>
+
+      <!-- Butoane Acțiuni -->
+      <div class="card-body mt-2">
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="me-3 like-button" [routerLink]="['/contact', post['postedBy']]">
+            🔖 {{ post.name }}
+          </span>
+
+          <span class="me-3 like-button" (click)="toggleDescription(post)" style="cursor: pointer;">
+            👁️ {{ post.isDescriptionVisible ? 'Ascunde' : 'Vezi' }} descrierea
+          </span>
+
+          <span class="me-3 like-button" (click)="onLike(post)" style="cursor: pointer;">
+            ❤️ {{ post.likes?.length || 0 }}
+          </span>
+          
+          <span class="me-3 like-button" (click)="toggleForm(post)" style="cursor: pointer;">
+            💬 {{ post.comments?.length || 0 }}
+          </span>
+        </div>
+
+        <!-- Descriere (Expandabilă) -->
+        <div class="card mt-3" *ngIf="post.isDescriptionVisible">
+          <div class="card-body bg-light">
+            {{ post.description }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Secțiune Comentarii (Apare la click pe 💬) -->
+      <div *ngIf="post.isFormVisible" class="card mb-3 shadow-sm">
+        <div class="card-body">
+          
+          <!-- Formular adăugare comentariu -->
+          <div class="mb-4">
+            <app-comentary-form
+              [(value)]="commentarytext"
+              (submitForm)="handleSubmit(post)">
+            </app-comentary-form>
+          </div>
+
+          <!-- Buton Încărcare Inițială / Refresh -->
+
+
+          <!-- Lista de comentarii încărcate (doar pentru postul activ) -->
+          <div *ngIf="activePostId === post._id">
+
+            <div *ngFor="let comment of comments" class="card mb-2 bg-light">
+             
+              <div class="card-body p-2">
+                <small class="fw-bold text-primary">{{ comment.userComment?.name }}</small>
+                <p class="mb-1">{{ comment.text }}</p>
+                <div class="d-flex justify-content-between">
+                
+                  <small class="text-muted">{{ comment.createdAt | date:'short' }}</small>
+
+                      <ng-container  *ngIf="showRemove(comment)">
+          <small>
+            <a href="javascript:void(0)" 
+               (click)="remooveComment(comment)" 
+               class="text-danger text-decoration-none">
+              Removed
+            </a>
+          </small>
+        </ng-container>
+   
+      </div>
+              </div>
+            </div>
+
+            <!-- Control Paginare (Porții) -->
+            <div class="text-center mt-3">
+              <div *ngIf="loading" class="spinner-border spinner-border-sm text-primary"></div>
+              
+           <button *ngIf="hasMore && !loading" 
+                      (click)="loadNextPortion(post)" 
+                      class="btn btn-outline-primary btn-sm w-100">
+                Показать еще...
+              </button>
+       
+              <p *ngIf="!hasMore && comments.length > 0" class="small text-muted">
+                Ai văzut toate comentariile.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <button class="btn btn-info btn-sm mt-2" (click)="navigateToPost(post._id)">
+        Detalii Complete
+      </button>
+
+    </div>
+  </div>
+</div>

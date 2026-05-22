@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  api_server:
+    build: .
+    container_name: fastify_api
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      # Используем прямой IP-адрес контейнера MongoDB в сети art_default
+      #- MONGO_URI=mongodb://root:example@mongodb:27017/your_db_name?authSource=admin
+      - MONGO_URI=mongodb://root:example@mongodb:27017/test?authSource=admin
+      - JWT_SECRET=1235
+      - ADMIN_SECRET_KEY=wert14@qwerty.com
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - media_uploads:/app/uploads
+    command: npm run dev
+    restart: unless-stopped
+    # Подключаем бэкенд к сети, в которой живет база данных
+    networks:
+      - art_net
+
+volumes:
+  media_uploads:
+
+# Объявляем внешнюю сеть, которую мы нашли через inspect
+networks:
+  art_net:
+    external: true
+    name: art_default

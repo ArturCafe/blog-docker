@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  angular_dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: angular_client_dev
+    ports:
+      - "4200:4200" # Пробрасываем порт 4200 во внешнюю сеть приставки
+    volumes:
+      - .:/app # Монтируем папку с кодом, чтобы работал Hot-Reload при изменениях
+      - /app/node_modules # Защищаем node_modules контейнера
+    restart: unless-stopped
