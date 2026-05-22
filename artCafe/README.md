@@ -1,59 +1,40 @@
-# ArtCafe
+# 🅰️ Запуск Angular клиента через Docker
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.3.
+Этот проект использует Docker Compose для локальной разработки Angular-приложения с поддержкой автоматического обновления страниц при изменении кода (Hot-Reload).
 
-## Development server
+## 🛠 Предварительные требования
 
-To start a local development server, run:
+Перед запуском убедитесь, что у вас установлены:
+* **Docker**
+* **Docker Compose**
 
+---
+
+## 🏃‍♂️ Быстрый старт
+
+### 1. Сборка и запуск контейнера
+Запустите команду для сборки Docker-образа и старта Angular-приложения в фоновом режиме:
 ```bash
-ng serve
+docker compose up -d --build
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
+### 2. Просмотр логов разработки
+Так как Angular компилирует приложение внутри контейнера, вы можете следить за процессом сборки и ошибками TypeScript через логи:
 ```bash
-ng generate component component-name
+docker compose logs -f angular_dev
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
+### 3. Остановка проекта
+Чтобы остановить контейнер клиента:
 ```bash
-ng generate --help
+docker compose down
 ```
 
-## Building
+---
 
-To build the project run:
+## 💻 Разработка и Живая перезагрузка (Hot-Reload)
 
-```bash
-ng build
-```
+* **Адрес приложения:** [http://localhost:4200](http://localhost:4200)
+* **Как это работает:** Папка с вашим исходным кодом привязана к контейнеру (`volumes`). Любые изменения в файлах `.ts`, `.html` или `.scss` на вашем компьютере автоматически вызовут пересборку внутри Docker и обновят страницу в браузере.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+⚠️ **Важно:** Папка `node_modules` внутри контейнера изолирована. Если вы устанавливаете новые npm-пакеты, перезапустите контейнер командой `docker compose up -d --build`, чтобы обновить зависимости.
